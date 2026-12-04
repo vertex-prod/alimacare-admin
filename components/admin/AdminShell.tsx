@@ -9,6 +9,7 @@ import {
   LogOut,
   Menu,
   Stethoscope,
+  UserPlus,
   X,
 } from "lucide-react";
 import Link from "next/link";
@@ -24,12 +25,16 @@ const NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/queue", label: "Live queue", icon: ListOrdered },
   { href: "/admin/doctors", label: "Doctors on duty", icon: Stethoscope },
+  { href: "/admin/doctors/accounts", label: "Doctor accounts", icon: UserPlus },
   { href: "/admin/patients", label: "Patient records", icon: ClipboardList },
   { href: "/admin/export", label: "Export", icon: Download },
 ];
 
 function isActive(pathname: string, href: string): boolean {
-  return href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
+  if (href === "/admin") return pathname === "/admin";
+  if (href === "/admin/doctors") return pathname === "/admin/doctors";
+
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 function NavLinks({

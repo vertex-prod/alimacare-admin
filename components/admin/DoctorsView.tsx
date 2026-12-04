@@ -6,9 +6,11 @@ import {
   RefreshCw,
   Stethoscope,
   UserCheck,
+  UserPlus,
   UserX,
   Users,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
 import { Badge, DoctorStatusBadge } from "@/components/ui/Badge";
@@ -60,6 +62,7 @@ function groupByDepartment(
 }
 
 export function DoctorsView() {
+  const router = useRouter();
   const [tab, setTab] = useState<Tab>("all");
   const { data, error, loading, reload } = useApi<DoctorsResponse>(
     "/api/admin/doctors",
@@ -108,10 +111,19 @@ export function DoctorsView() {
           : "Live roster of doctors who have timed in."
       }
       actions={
-        <Button variant="secondary" size="sm" onClick={reload} disabled={loading}>
-          <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
-          Refresh
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            size="sm"
+            onClick={() => router.push("/admin/doctors/accounts")}
+          >
+            <UserPlus className="h-4 w-4" />
+            Register doctor
+          </Button>
+          <Button variant="secondary" size="sm" onClick={reload} disabled={loading}>
+            <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
+            Refresh
+          </Button>
+        </div>
       }
     />
   );

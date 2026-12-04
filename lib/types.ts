@@ -202,6 +202,18 @@ export interface DoctorOnDuty {
   queuedPatients: number;
 }
 
+/** A doctor login account created from the admin panel. */
+export interface DoctorAccount {
+  userId: string;
+  doctorId: string | null;
+  fullName: string;
+  email: string | null;
+  specialty: string;
+  department: string;
+  active: boolean;
+  createdAt: string;
+}
+
 export interface DoctorAvailabilityCounts {
   total: number;
   onDuty: number;

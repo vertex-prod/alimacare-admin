@@ -8,6 +8,7 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { FormField, Input } from "@/components/ui/form";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { apiSend } from "@/lib/client-api";
 
 /** Only allow same-site admin paths as the post-login destination. */
@@ -65,8 +66,7 @@ export function LoginForm() {
           />
         </FormField>
         <FormField label="Password">
-          <Input
-            type="password"
+          <PasswordInput
             autoComplete="current-password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
