@@ -22,6 +22,49 @@ export type DoctorStatus =
   | "OFF_DUTY"
   | "UNAVAILABLE";
 
+/** 1 = most urgent, 5 = routine. Matches `patients.triage_level`. */
+export type TriageLevel = 1 | 2 | 3 | 4 | 5;
+
+export type AiAssessmentStatus =
+  | "not_started"
+  | "pending"
+  | "completed"
+  | "failed"
+  | "needs_review";
+
+export type ValidationStatus =
+  | "PENDING"
+  | "APPROVED"
+  | "OVERRIDDEN"
+  | "FLAGGED";
+
+/** The latest stored assessment for a patient, ready for the admin UI. */
+export interface AssessmentSummary {
+  id: string;
+  version: number;
+  triageLevel: TriageLevel;
+  /** Clinical department (e.g. "Cardiology"), not the OPD/LAB/ER ticket lane. */
+  department: string | null;
+  doctorId: string | null;
+  doctorName: string | null;
+  doctorRoom: string | null;
+  doctorStatus: DoctorStatus | null;
+  pendingAssignment: boolean;
+  needsHumanReview: boolean;
+  escalated: boolean;
+  confidence: "low" | "medium" | "high" | null;
+  /** `analysis_source` from the assessment: rules, ai, or a mix. */
+  source: string;
+  status: "completed" | "failed";
+  errorDetail: string | null;
+  reason: string;
+  symptoms: string[];
+  warningSigns: string[];
+  recommendedAction: string | null;
+  validationStatus: ValidationStatus | null;
+  createdAt: string;
+}
+
 export type PriorityLane = "regular" | "senior_citizen" | "pwd" | "pregnant";
 
 export type PaymentType = "cash" | "hmo" | "philhealth";
@@ -77,7 +120,12 @@ export interface PatientRow {
   guardian_id_type: string | null;
   signature_data: string | null;
   consent_given: boolean;
+  /** OPD / LAB / ER ticket lane. */
   department: string;
+  /** Clinical department recommended by triage (e.g. "Cardiology"). */
+  clinical_department: string | null;
+  triage_level: TriageLevel | null;
+  ai_assessment_status: AiAssessmentStatus;
   status: AppointmentStatus;
   queue_number: string | null;
   queue_date: string | null;
@@ -108,6 +156,9 @@ export type PatientListItem = Pick<
   | "priority_lane"
   | "payment_type"
   | "department"
+  | "clinical_department"
+  | "triage_level"
+  | "ai_assessment_status"
   | "status"
   | "queue_number"
   | "queue_date"
@@ -173,6 +224,8 @@ export interface DashboardData {
 export interface QueueResponse {
   date: string;
   patients: PatientListItem[];
+  /** Latest assessment per patient id. */
+  assessments: Record<string, AssessmentSummary>;
 }
 
 export interface PatientsResponse {
@@ -185,6 +238,7 @@ export interface PatientsResponse {
 export interface PatientDetailResponse {
   patient: PatientRow;
   events: QueueEvent[];
+  assessment: AssessmentSummary | null;
 }
 
 export interface DoctorOnDuty {
@@ -200,6 +254,8 @@ export interface DoctorOnDuty {
   shiftStartedAt: string | null;
   activeConsultations: number;
   queuedPatients: number;
+  /** Optional consultation room from the doctor roster. */
+  room: string | null;
 }
 
 /** A doctor login account created from the admin panel. */

@@ -7,6 +7,8 @@ import {
   PRIORITY_LANE_LABELS,
   STATUS_LABELS,
   STATUS_TONES,
+  TRIAGE_LABELS,
+  TRIAGE_TONES,
   VISIT_PURPOSE_SHORT_LABELS,
   type BadgeTone,
 } from "@/lib/labels";
@@ -14,6 +16,7 @@ import type {
   AppointmentStatus,
   DoctorStatus,
   PriorityLane,
+  TriageLevel,
   VisitPurpose,
 } from "@/lib/types";
 
@@ -98,6 +101,14 @@ export function DepartmentBadge({ code }: { code: string }) {
   return (
     <Badge tone={tone} className="font-mono">
       {code}
+    </Badge>
+  );
+}
+
+export function TriageBadge({ level }: { level: TriageLevel }) {
+  return (
+    <Badge tone={TRIAGE_TONES[level]} dot>
+      {TRIAGE_LABELS[level]}
     </Badge>
   );
 }

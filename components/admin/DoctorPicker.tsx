@@ -9,7 +9,11 @@ import {
   isDoctorSelectable,
   sortDoctors,
 } from "@/lib/doctor-rules";
-import type { DoctorsResponse, VisitPurpose } from "@/lib/types";
+import type {
+  DoctorsResponse,
+  DoctorOnDuty,
+  VisitPurpose,
+} from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
 export function DoctorPicker({
@@ -21,7 +25,8 @@ export function DoctorPicker({
 }: {
   purpose: VisitPurpose;
   value: string;
-  onChange: (value: string) => void;
+  /** The second argument is the selected doctor, so callers can copy the room. */
+  onChange: (value: string, doctor: DoctorOnDuty | null) => void;
   disabled?: boolean;
   label?: string;
 }) {
@@ -51,8 +56,7 @@ export function DoctorPicker({
   } else if (error) {
     hint = error;
   } else if (data && !data.shiftTrackingAvailable) {
-    hint =
-      "Shift tracking is not configured. Run database/migrations/005_doctor_shifts.sql in Supabase.";
+    hint = "Shift time-in is unavailable; on duty follows the doctor's schedule.";
   } else if (!doctors.length) {
     hint = "No on-duty doctor matches this visit type.";
   } else if (missingCurrent || (currentDoctor && !currentIsSelectable)) {
@@ -64,7 +68,13 @@ export function DoctorPicker({
     <FormField label={label} hint={hint}>
       <Select
         value={current}
-        onChange={(event) => onChange(event.target.value)}
+        onChange={(event) => {
+          const name = event.target.value;
+          onChange(
+            name,
+            doctors.find((doctor) => doctor.fullName === name) ?? null
+          );
+        }}
         disabled={disabled || loading}
       >
         <option value="">Unassigned</option>

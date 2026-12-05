@@ -1,4 +1,5 @@
 import { withAdmin } from "@/lib/api-route";
+import { getAssessmentSummary } from "@/lib/assessments";
 import { json, readJsonBody } from "@/lib/errors";
 import {
   getPatient,
@@ -30,12 +31,13 @@ export async function GET(
   return withAdmin(request, async () => {
     const id = requiredUuid((await params).id, "Patient");
 
-    const [patient, events] = await Promise.all([
+    const [patient, events, assessment] = await Promise.all([
       getPatient(id),
       getPatientEvents(id),
+      getAssessmentSummary(id),
     ]);
 
-    const body: PatientDetailResponse = { patient, events };
+    const body: PatientDetailResponse = { patient, events, assessment };
 
     return json(body);
   });

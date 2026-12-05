@@ -7,6 +7,7 @@ import type {
   PriorityLane,
   RespondentRole,
   RoomPreference,
+  TriageLevel,
   VisitPurpose,
 } from "./types";
 
@@ -132,6 +133,22 @@ export const DOCTOR_STATUS_TONES: Record<DoctorStatus, BadgeTone> = {
   ON_BREAK: "info",
   OFF_DUTY: "muted",
   UNAVAILABLE: "danger",
+};
+
+export const TRIAGE_LABELS: Record<TriageLevel, string> = {
+  1: "L1 Critical",
+  2: "L2 Emergency",
+  3: "L3 Urgent",
+  4: "L4 Less urgent",
+  5: "L5 Non-urgent",
+};
+
+export const TRIAGE_TONES: Record<TriageLevel, BadgeTone> = {
+  1: "danger",
+  2: "danger",
+  3: "warning",
+  4: "info",
+  5: "neutral",
 };
 
 export const RESPONDENT_ROLE_LABELS: Record<RespondentRole, string> = {

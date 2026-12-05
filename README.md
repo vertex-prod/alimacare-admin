@@ -19,8 +19,8 @@
 
 AlimaCare Admin is a Next.js panel for hospital/clinic staff to manage patients
 and queues. It reads and manages the same Supabase database as
-**alimacare_user** (the patient intake form), using the schema in
-`alimacare_user/database/schema.sql`:
+**alimacare-patient** (the patient intake form), using the schema in
+`alimacare-patient/database/schema.sql`:
 
 - `patients`
 - `queue_events`
@@ -30,8 +30,10 @@ and queues. It reads and manages the same Supabase database as
 
 - 📊 **Dashboard** – today's counts, per-department summary, and 7-day trend
 - 🎫 **Live queue** – active tickets per day, with real-time status handling
+- 🧠 **Triage review** – reads the assessment the patient app wrote on submit (level, department, recommended doctor) and prefills the approval
+- 🩺 **Queue management** – assign doctor/room, set wait estimates, priority lane, transfer departments; the receptionist can override the recommended doctor before approving
+- 🧭 **Doctor availability** – time-in shifts, with a duty-schedule fallback if shift tracking is unavailable
 - 🗂️ **Patient records** – search and filter by status, department, purpose, and date
-- 🩺 **Queue management** – assign doctor/room, set wait estimates, priority lane, transfer departments
 - 🔄 **Status workflow** – guided transitions with audit history
 - 📤 **CSV export** – export records by queue date
 - 🔐 **Secure admin access** – signed httpOnly sessions, optional invite-code sign up
@@ -63,13 +65,29 @@ and queues. It reads and manages the same Supabase database as
 ### Prerequisites
 
 - Node.js 20+
-- A Supabase project (the same one used by `alimacare_user`)
+- A Supabase project (the same one used by `alimacare-patient`)
 
 ### 1. Set up the database
 
-Apply `alimacare_user/database/schema.sql` to your Supabase project (if not
+Apply `alimacare-patient/database/schema.sql` to your Supabase project (if not
 already done). To allow admin sign up, also run `database/admin_users.sql` once
 in Supabase.
+
+The triage and doctor features expect the shared migrations from the patient
+and doctor apps to be applied, then:
+
+- `database/migrations/005_doctor_shifts.sql` – doctor time-in / time-out log.
+- `database/migrations/007_admin_doctor_room_and_shift_grants.sql` – optional
+  `doctors.room` for recommendations, plus the service-role read grant on
+  `doctor_shifts` that the panel needs.
+
+Migration 007 is safe to re-run. Without it the panel still loads: rooms stay
+blank and doctor availability falls back to `doctor_schedules`.
+
+The AI result itself is produced by the **patient app** after the intake form is
+submitted (`ai_assessments`). The admin panel only reads the latest assessment;
+if the patient deployment has no `GEMINI_API_KEY`, the stored assessment is
+rules-only and the panel labels it that way.
 
 ### 2. Configure environment variables
 
@@ -77,7 +95,7 @@ Create a `.env.local` file in the project root:
 
 | Variable | Description |
 | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL (same project as alimacare_user). |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL (same project as alimacare-patient). |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service-role key. **Server only – never expose.** |
 | `ADMIN_USERNAME` | Admin login username. Optional if you sign up instead. |
 | `ADMIN_PASSWORD` | Admin login password. Optional if you sign up instead. |

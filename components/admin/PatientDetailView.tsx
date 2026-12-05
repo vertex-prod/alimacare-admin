@@ -14,6 +14,7 @@ import {
   PriorityBadge,
   PurposeBadge,
   StatusBadge,
+  TriageBadge,
 } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
@@ -32,6 +33,7 @@ import {
 import {
   CIVIL_STATUS_LABELS,
   departmentLabel,
+  DOCTOR_STATUS_LABELS,
   GUARDIAN_RELATIONSHIP_LABELS,
   PAYMENT_TYPE_LABELS,
   PRIORITY_LANE_LABELS,
@@ -40,7 +42,12 @@ import {
   STATUS_LABELS,
   VISIT_PURPOSE_LABELS,
 } from "@/lib/labels";
-import type { PatientDetailResponse, PatientRow, PriorityLane } from "@/lib/types";
+import type {
+  AssessmentSummary,
+  PatientDetailResponse,
+  PatientRow,
+  PriorityLane,
+} from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -76,14 +83,21 @@ function yesNo(value: boolean | null): string | null {
 
 function QueueEditor({
   patient,
+  recommendation,
   onSaved,
 }: {
   patient: PatientRow;
+  recommendation: AssessmentSummary | null;
   onSaved: () => void;
 }) {
   const toast = useToast();
-  const [doctor, setDoctor] = useState(patient.assigned_doctor ?? "");
-  const [room, setRoom] = useState(patient.assigned_room ?? "");
+  const [doctor, setDoctor] = useState(
+    patient.assigned_doctor ?? recommendation?.doctorName ?? ""
+  );
+  const [room, setRoom] = useState(
+    patient.assigned_room ?? recommendation?.doctorRoom ?? ""
+  );
+  const [roomTouched, setRoomTouched] = useState(false);
   const [wait, setWait] = useState(
     patient.estimated_wait_minutes === null ? "" : String(patient.estimated_wait_minutes)
   );
@@ -124,10 +138,20 @@ function QueueEditor({
         <DoctorPicker
           purpose={patient.visit_purpose}
           value={doctor}
-          onChange={setDoctor}
+          onChange={(name, picked) => {
+            setDoctor(name);
+            if (!roomTouched) setRoom(picked?.room ?? "");
+          }}
         />
         <FormField label="Room / counter">
-          <Input value={room} onChange={(e) => setRoom(e.target.value)} maxLength={60} />
+          <Input
+            value={room}
+            onChange={(e) => {
+              setRoom(e.target.value);
+              setRoomTouched(true);
+            }}
+            maxLength={60}
+          />
         </FormField>
         <FormField label="Priority lane">
           <Select value={lane} onChange={(e) => setLane(e.target.value as PriorityLane)}>
@@ -148,6 +172,12 @@ function QueueEditor({
           />
         </FormField>
       </div>
+      {!patient.assigned_doctor && recommendation?.doctorName ? (
+        <p className="text-xs text-gray-500">
+          Prefilled from the triage assessment. Change it before saving if
+          needed.
+        </p>
+      ) : null}
       <Button onClick={save} disabled={!dirty || busy} size="sm">
         <Save className="h-4 w-4" />
         {busy ? "Saving…" : "Save queue details"}
@@ -197,7 +227,7 @@ export function PatientDetailView() {
     );
   }
 
-  const { patient, events } = data;
+  const { patient, events, assessment } = data;
   const isEmergency = patient.visit_purpose === "emergency";
 
   return (
@@ -238,7 +268,10 @@ export function PatientDetailView() {
 
           <Section title="Visit">
             <Field label="Visit purpose">{VISIT_PURPOSE_LABELS[patient.visit_purpose]}</Field>
-            <Field label="Department">{departmentLabel(patient.department)}</Field>
+            <Field label="Ticket lane">{departmentLabel(patient.department)}</Field>
+            <Field label="Clinical department">
+              {patient.clinical_department}
+            </Field>
             <div className="sm:col-span-2">
               <Field label={isEmergency ? "Symptoms / incident" : "Chief complaint"}>
                 {patient.chief_complaint}
@@ -249,6 +282,107 @@ export function PatientDetailView() {
               <Field label="Doctor's request slip">{yesNo(patient.has_request_slip)}</Field>
             ) : null}
           </Section>
+
+          <Card className="p-5">
+            <CardHeader
+              title="Triage assessment"
+              description="Created automatically when the form was submitted."
+            />
+            {assessment ? (
+              <div className="mt-4 space-y-4">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <TriageBadge level={assessment.triageLevel} />
+                  {assessment.department ? (
+                    <Badge tone="info">{assessment.department}</Badge>
+                  ) : null}
+                  {assessment.confidence ? (
+                    <Badge tone="neutral">
+                      {assessment.confidence} confidence
+                    </Badge>
+                  ) : null}
+                  {assessment.source.includes("ai") ? (
+                    <Badge tone="success">AI-assisted</Badge>
+                  ) : (
+                    <Badge tone="neutral">Rules only</Badge>
+                  )}
+                  {assessment.needsHumanReview ? (
+                    <Badge tone="warning">Needs review</Badge>
+                  ) : null}
+                  {assessment.validationStatus ? (
+                    <Badge
+                      tone={
+                        assessment.validationStatus === "APPROVED"
+                          ? "success"
+                          : assessment.validationStatus === "FLAGGED"
+                            ? "danger"
+                            : "info"
+                      }
+                    >
+                      {assessment.validationStatus}
+                    </Badge>
+                  ) : null}
+                </div>
+
+                <p className="text-sm text-gray-700">{assessment.reason}</p>
+
+                <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+                  <Field label="Recommended doctor">
+                    {assessment.doctorName ?? "No available doctor"}
+                  </Field>
+                  <Field label="Room">{assessment.doctorRoom}</Field>
+                  <Field label="Doctor status">
+                    {assessment.doctorStatus
+                      ? DOCTOR_STATUS_LABELS[assessment.doctorStatus]
+                      : null}
+                  </Field>
+                  <Field label="Recommended action">
+                    {assessment.recommendedAction}
+                  </Field>
+                </dl>
+
+                {assessment.symptoms.length ? (
+                  <div>
+                    <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
+                      Symptoms
+                    </p>
+                    <p className="mt-0.5 text-sm text-gray-800">
+                      {assessment.symptoms.join(", ")}
+                    </p>
+                  </div>
+                ) : null}
+
+                {assessment.warningSigns.length ? (
+                  <div>
+                    <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
+                      Warning signs
+                    </p>
+                    <p className="mt-0.5 text-sm text-red-dark">
+                      {assessment.warningSigns.join(", ")}
+                    </p>
+                  </div>
+                ) : null}
+
+                {assessment.status === "failed" ? (
+                  <p className="rounded-lg bg-orange-light px-3 py-2 text-xs text-orange-dark">
+                    AI analysis was unavailable; the recommendation used safety
+                    rules only.
+                  </p>
+                ) : null}
+
+                <p className="text-xs text-gray-400">
+                  Assessment v{assessment.version} ·{" "}
+                  {formatDateTime(assessment.createdAt)}
+                  {assessment.pendingAssignment
+                    ? " · Doctor still unassigned"
+                    : ""}
+                </p>
+              </div>
+            ) : (
+              <p className="mt-4 text-sm text-gray-500">
+                No triage assessment recorded.
+              </p>
+            )}
+          </Card>
 
           <Section title="Billing">
             <Field label="Payment type">{PAYMENT_TYPE_LABELS[patient.payment_type]}</Field>
@@ -359,6 +493,7 @@ export function PatientDetailView() {
               <QueueEditor
                 key={patient.updated_at}
                 patient={patient}
+                recommendation={assessment ?? null}
                 onSaved={reload}
               />
             </div>

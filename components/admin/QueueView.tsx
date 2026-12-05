@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRightLeft, Clock3, User } from "lucide-react";
+import { ArrowRightLeft, Clock3, Stethoscope, User } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -11,6 +11,7 @@ import {
   PriorityBadge,
   PurposeBadge,
   StatusBadge,
+  TriageBadge,
 } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -25,7 +26,12 @@ import {
   waitMinutes,
 } from "@/lib/format";
 import { DEFAULT_DEPARTMENTS, departmentLabel } from "@/lib/labels";
-import type { AppointmentStatus, PatientListItem, QueueResponse } from "@/lib/types";
+import type {
+  AppointmentStatus,
+  AssessmentSummary,
+  PatientListItem,
+  QueueResponse,
+} from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
 const LANES: { key: string; title: string; statuses: AppointmentStatus[]; hint: string }[] =
@@ -64,10 +70,12 @@ function queueOrder(a: PatientListItem, b: PatientListItem): number {
 
 function QueueCard({
   patient,
+  recommendation,
   onChanged,
   onTransfer,
 }: {
   patient: PatientListItem;
+  recommendation: AssessmentSummary | null;
   onChanged: () => void;
   onTransfer: (patient: PatientListItem) => void;
 }) {
@@ -111,6 +119,34 @@ function QueueCard({
         ) : null}
       </div>
 
+      {recommendation && patient.status === "PENDING_RECEPTION" ? (
+        <div className="mt-2 rounded-lg bg-gray-50 px-2.5 py-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <TriageBadge level={recommendation.triageLevel} />
+            {recommendation.department ? (
+              <span className="truncate text-xs text-gray-600">
+                {recommendation.department}
+              </span>
+            ) : null}
+          </div>
+          <p className="mt-1 flex items-center gap-1 truncate text-xs text-gray-700">
+            <Stethoscope className="h-3.5 w-3.5 shrink-0" />
+            {recommendation.doctorName
+              ? `${recommendation.doctorName}${
+                  recommendation.doctorRoom
+                    ? ` · ${recommendation.doctorRoom}`
+                    : ""
+                }`
+              : "No available doctor"}
+          </p>
+          {recommendation.status === "failed" ? (
+            <p className="mt-0.5 text-[11px] text-gray-400">
+              AI unavailable — rules-only triage
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
         <span className="inline-flex items-center gap-1">
           <Clock3 className="h-3.5 w-3.5" />
@@ -125,7 +161,12 @@ function QueueCard({
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-gray-100 pt-3">
-        <StatusActions patient={patient} onChanged={onChanged} compact />
+        <StatusActions
+          patient={patient}
+          recommendation={recommendation}
+          onChanged={onChanged}
+          compact
+        />
         <Button
           size="sm"
           variant="ghost"
@@ -253,6 +294,7 @@ export function QueueView() {
                     <QueueCard
                       key={patient.id}
                       patient={patient}
+                      recommendation={data.assessments?.[patient.id] ?? null}
                       onChanged={reload}
                       onTransfer={setTransferring}
                     />

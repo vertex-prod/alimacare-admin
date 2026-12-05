@@ -3,17 +3,24 @@
 import { useState } from "react";
 
 import { DoctorPicker } from "@/components/admin/DoctorPicker";
+import { TriageBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { FormField, Input, Textarea } from "@/components/ui/form";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { apiSend } from "@/lib/client-api";
 import {
+  DOCTOR_STATUS_LABELS,
   STATUS_ACTION_LABELS,
   STATUS_LABELS,
   STATUS_TRANSITIONS,
 } from "@/lib/labels";
-import type { AppointmentStatus, PatientListItem, PatientRow } from "@/lib/types";
+import type {
+  AppointmentStatus,
+  AssessmentSummary,
+  PatientListItem,
+  PatientRow,
+} from "@/lib/types";
 
 type Target = Pick<
   PatientListItem,
@@ -45,11 +52,14 @@ function variantFor(status: AppointmentStatus, primary: boolean) {
 
 export function StatusActions({
   patient,
+  recommendation,
   onChanged,
   size = "sm",
   compact = false,
 }: {
   patient: Target;
+  /** Latest triage recommendation; prefills the approval and can be overridden. */
+  recommendation?: AssessmentSummary | null;
   onChanged: (patient: PatientRow) => void;
   size?: "sm" | "md";
   /** Show only the main next step plus cancel/no-show. */
@@ -61,6 +71,7 @@ export function StatusActions({
   const [notes, setNotes] = useState("");
   const [doctor, setDoctor] = useState("");
   const [room, setRoom] = useState("");
+  const [roomTouched, setRoomTouched] = useState(false);
 
   const allowed = STATUS_TRANSITIONS[patient.status];
   const primary = PRIMARY_NEXT[patient.status];
@@ -72,8 +83,9 @@ export function StatusActions({
 
   const open = (status: AppointmentStatus) => {
     setNotes("");
-    setDoctor(patient.assigned_doctor ?? "");
-    setRoom(patient.assigned_room ?? "");
+    setDoctor(patient.assigned_doctor ?? recommendation?.doctorName ?? "");
+    setRoom(patient.assigned_room ?? recommendation?.doctorRoom ?? "");
+    setRoomTouched(false);
     setPending(status);
   };
 
@@ -158,17 +170,68 @@ export function StatusActions({
         }
       >
         <div className="space-y-4">
+          {needsAssignment && recommendation ? (
+            <div className="rounded-lg bg-gray-50 p-3 text-xs text-gray-600">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <TriageBadge level={recommendation.triageLevel} />
+                {recommendation.department ? (
+                  <span className="font-medium text-gray-700">
+                    {recommendation.department}
+                  </span>
+                ) : null}
+                {recommendation.status === "failed" ? (
+                  <span className="text-orange-dark">Rules-only triage</span>
+                ) : null}
+              </div>
+              <p className="mt-1.5">
+                {recommendation.doctorName ? (
+                  <>
+                    Recommended:{" "}
+                    <span className="font-semibold text-gray-800">
+                      {recommendation.doctorName}
+                    </span>
+                    {recommendation.doctorRoom
+                      ? ` · ${recommendation.doctorRoom}`
+                      : ""}
+                    .
+                  </>
+                ) : (
+                  "No available doctor was found when the form was submitted. Assign one manually."
+                )}
+              </p>
+              {recommendation.doctorStatus &&
+              !["AVAILABLE", "BUSY"].includes(recommendation.doctorStatus) ? (
+                <p className="mt-1 text-orange-dark">
+                  That doctor is{" "}
+                  {DOCTOR_STATUS_LABELS[
+                    recommendation.doctorStatus
+                  ].toLowerCase()}{" "}
+                  now. Pick an on-duty doctor.
+                </p>
+              ) : null}
+              <p className="mt-1 text-gray-400">
+                You can change the doctor and room before approving.
+              </p>
+            </div>
+          ) : null}
+
           {needsAssignment ? (
             <div className="grid gap-3 sm:grid-cols-2">
               <DoctorPicker
                 purpose={patient.visit_purpose}
                 value={doctor}
-                onChange={setDoctor}
+                onChange={(name, picked) => {
+                  setDoctor(name);
+                  if (!roomTouched) setRoom(picked?.room ?? "");
+                }}
               />
               <FormField label="Room / counter">
                 <Input
                   value={room}
-                  onChange={(event) => setRoom(event.target.value)}
+                  onChange={(event) => {
+                    setRoom(event.target.value);
+                    setRoomTouched(true);
+                  }}
                   maxLength={60}
                   placeholder="Room 3"
                 />

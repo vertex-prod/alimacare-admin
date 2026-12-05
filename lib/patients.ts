@@ -22,7 +22,7 @@ import { zonedDateString } from "./time";
 export const TIME_ZONE = "Asia/Manila";
 
 export const LIST_COLUMNS =
-  "id, patient_id, full_name, identity_unknown, age, sex, visit_purpose, respondent_role, chief_complaint, priority_lane, payment_type, department, status, queue_number, queue_date, assigned_doctor, assigned_room, estimated_wait_minutes, called_time, consultation_start_time, completed_time, registration_datetime";
+  "id, patient_id, full_name, identity_unknown, age, sex, visit_purpose, respondent_role, chief_complaint, priority_lane, payment_type, department, clinical_department, triage_level, ai_assessment_status, status, queue_number, queue_date, assigned_doctor, assigned_room, estimated_wait_minutes, called_time, consultation_start_time, completed_time, registration_datetime";
 
 export function todayManila(): string {
   return zonedDateString(new Date(), TIME_ZONE);
@@ -347,7 +347,26 @@ export async function changeStatus(
     .order("created_at", { ascending: false })
     .limit(1);
 
-  const note = options.notes?.trim() || "Status updated";
+  // Keep the final assignment in the audit trail, including when the
+  // receptionist replaced the doctor recommended by the assessment.
+  const changes: string[] = [];
+
+  if (
+    options.assignedDoctor !== undefined &&
+    options.assignedDoctor !== current.assigned_doctor
+  ) {
+    changes.push(`Doctor: ${options.assignedDoctor ?? "none"}`);
+  }
+  if (
+    options.assignedRoom !== undefined &&
+    options.assignedRoom !== current.assigned_room
+  ) {
+    changes.push(`Room: ${options.assignedRoom ?? "none"}`);
+  }
+
+  const note =
+    [options.notes?.trim(), changes.join("; ")].filter(Boolean).join(" — ") ||
+    "Status updated";
 
   if (latest && latest.length) {
     await supabase
