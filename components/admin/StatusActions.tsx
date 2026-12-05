@@ -108,11 +108,40 @@ export function StatusActions({
         body
       );
 
+      let updated = result.patient;
+      let started = false;
+
+      // Entering "Now serving" starts the consultation immediately. The call
+      // is kept as its own transition so the called timestamp and event remain
+      // in the audit trail.
+      if (
+        pending === "CALLED" &&
+        (patient.status === "APPROVED" || patient.status === "WAITING")
+      ) {
+        try {
+          const next = await apiSend<{ patient: PatientRow }>(
+            `/api/admin/patients/${patient.id}/status`,
+            "POST",
+            { status: "ONGOING", notes: "Auto-started when called" }
+          );
+          updated = next.patient;
+          started = true;
+        } catch (error) {
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : "Called, but could not start automatically."
+          );
+        }
+      }
+
       toast.success(
-        `${patient.queue_number ?? patient.full_name}: ${STATUS_LABELS[pending]}.`
+        started
+          ? `${patient.queue_number ?? patient.full_name}: called and started.`
+          : `${patient.queue_number ?? patient.full_name}: ${STATUS_LABELS[pending]}.`
       );
       setPending(null);
-      onChanged(result.patient);
+      onChanged(updated);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not update status.");
     } finally {

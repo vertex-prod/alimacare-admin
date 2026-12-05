@@ -91,7 +91,7 @@ export const STATUS_TRANSITIONS: Record<AppointmentStatus, AppointmentStatus[]> 
 export const STATUS_ACTION_LABELS: Partial<Record<AppointmentStatus, string>> = {
   APPROVED: "Approve",
   WAITING: "Send to waiting",
-  CALLED: "Call",
+  CALLED: "Call & start",
   ONGOING: "Start",
   COMPLETED: "Complete",
   CANCELLED: "Cancel",
