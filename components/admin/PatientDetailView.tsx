@@ -172,7 +172,13 @@ function QueueEditor({
           />
         </FormField>
       </div>
-      {!patient.assigned_doctor && recommendation?.doctorName ? (
+      {patient.assigned_doctor ? (
+        <p className="text-xs text-gray-500">
+          Currently assigned
+          {patient.assigned_doctor === recommendation?.doctorName ? " by triage" : ""}.
+          Change it before saving if needed.
+        </p>
+      ) : recommendation?.doctorName ? (
         <p className="text-xs text-gray-500">
           Prefilled from the triage assessment. Change it before saving if
           needed.

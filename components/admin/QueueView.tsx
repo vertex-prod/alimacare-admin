@@ -81,6 +81,11 @@ function QueueCard({
 }) {
   const waited = waitMinutes(patient.registration_datetime);
   const urgent = patient.visit_purpose === "emergency";
+  const showTriage = Boolean(recommendation) && patient.status === "PENDING_RECEPTION";
+  // Staff overrides are written to the patient row, so prefer those over the
+  // assessment's recommendation.
+  const triageDoctor = patient.assigned_doctor ?? recommendation?.doctorName ?? null;
+  const triageRoom = patient.assigned_room ?? recommendation?.doctorRoom ?? null;
 
   return (
     <div
@@ -119,7 +124,7 @@ function QueueCard({
         ) : null}
       </div>
 
-      {recommendation && patient.status === "PENDING_RECEPTION" ? (
+      {showTriage && recommendation ? (
         <div className="mt-2 rounded-lg bg-gray-50 px-2.5 py-2">
           <div className="flex flex-wrap items-center gap-1.5">
             <TriageBadge level={recommendation.triageLevel} />
@@ -131,11 +136,9 @@ function QueueCard({
           </div>
           <p className="mt-1 flex items-center gap-1 truncate text-xs text-gray-700">
             <Stethoscope className="h-3.5 w-3.5 shrink-0" />
-            {recommendation.doctorName
-              ? `${recommendation.doctorName}${
-                  recommendation.doctorRoom
-                    ? ` · ${recommendation.doctorRoom}`
-                    : ""
+            {triageDoctor
+              ? `${patient.assigned_doctor ? "Assigned: " : ""}${triageDoctor}${
+                  triageRoom ? ` · ${triageRoom}` : ""
                 }`
               : "No available doctor"}
           </p>
@@ -152,7 +155,7 @@ function QueueCard({
           <Clock3 className="h-3.5 w-3.5" />
           {formatTime(patient.registration_datetime)} · {formatWait(waited)}
         </span>
-        {patient.assigned_doctor || patient.assigned_room ? (
+        {!showTriage && (patient.assigned_doctor || patient.assigned_room) ? (
           <span className="inline-flex items-center gap-1">
             <User className="h-3.5 w-3.5" />
             {[patient.assigned_doctor, patient.assigned_room].filter(Boolean).join(" · ")}

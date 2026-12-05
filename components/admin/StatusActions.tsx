@@ -123,6 +123,9 @@ export function StatusActions({
   if (!actions.length) return null;
 
   const needsAssignment = pending === "APPROVED" || pending === "CALLED";
+  // Prefer what is actually on the patient row (AI or an earlier staff edit).
+  const assignedDoctor = patient.assigned_doctor ?? recommendation?.doctorName ?? null;
+  const assignedRoom = patient.assigned_room ?? recommendation?.doctorRoom ?? null;
 
   return (
     <>
@@ -184,22 +187,20 @@ export function StatusActions({
                 ) : null}
               </div>
               <p className="mt-1.5">
-                {recommendation.doctorName ? (
+                {assignedDoctor ? (
                   <>
-                    Recommended:{" "}
+                    {patient.assigned_doctor ? "Assigned: " : "Recommended: "}
                     <span className="font-semibold text-gray-800">
-                      {recommendation.doctorName}
+                      {assignedDoctor}
                     </span>
-                    {recommendation.doctorRoom
-                      ? ` · ${recommendation.doctorRoom}`
-                      : ""}
-                    .
+                    {assignedRoom ? ` · ${assignedRoom}` : ""}.
                   </>
                 ) : (
                   "No available doctor was found when the form was submitted. Assign one manually."
                 )}
               </p>
               {recommendation.doctorStatus &&
+              doctor === recommendation.doctorName &&
               !["AVAILABLE", "BUSY"].includes(recommendation.doctorStatus) ? (
                 <p className="mt-1 text-orange-dark">
                   That doctor is{" "}
