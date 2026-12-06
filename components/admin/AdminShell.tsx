@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  CalendarDays,
   ClipboardList,
   Download,
   HeartPulse,
@@ -24,6 +25,7 @@ import type { AdminSession } from "@/lib/types";
 const NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/queue", label: "Live queue", icon: ListOrdered },
+  { href: "/admin/appointments", label: "Appointments", icon: CalendarDays },
   { href: "/admin/doctors", label: "Doctors on duty", icon: Stethoscope },
   { href: "/admin/doctors/accounts", label: "Doctor accounts", icon: UserPlus },
   { href: "/admin/patients", label: "Patient records", icon: ClipboardList },

@@ -1,4 +1,5 @@
 import type {
+  AppointmentBookingStatus,
   AppointmentStatus,
   CivilStatus,
   DoctorStatus,
@@ -53,6 +54,36 @@ export const STATUS_TONES: Record<AppointmentStatus, BadgeTone> = {
   CANCELLED: "muted",
   NO_SHOW: "danger",
   ARCHIVED: "muted",
+};
+
+export const APPOINTMENT_STATUSES: AppointmentBookingStatus[] = [
+  "BOOKED",
+  "CONFIRMED",
+  "COMPLETED",
+  "CANCELLED",
+  "NO_SHOW",
+];
+
+export const APPOINTMENT_STATUS_LABELS: Record<
+  AppointmentBookingStatus,
+  string
+> = {
+  BOOKED: "Booked",
+  CONFIRMED: "Confirmed",
+  COMPLETED: "Completed",
+  CANCELLED: "Cancelled",
+  NO_SHOW: "No-show",
+};
+
+export const APPOINTMENT_STATUS_TONES: Record<
+  AppointmentBookingStatus,
+  BadgeTone
+> = {
+  BOOKED: "info",
+  CONFIRMED: "success",
+  COMPLETED: "success",
+  CANCELLED: "muted",
+  NO_SHOW: "danger",
 };
 
 /** Patients still in line or being served. */
