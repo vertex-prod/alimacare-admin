@@ -3,7 +3,6 @@
 import {
   AlertTriangle,
   Coffee,
-  RefreshCw,
   Stethoscope,
   UserCheck,
   UserPlus,
@@ -118,10 +117,6 @@ export function DoctorsView() {
           >
             <UserPlus className="h-4 w-4" />
             Register doctor
-          </Button>
-          <Button variant="secondary" size="sm" onClick={reload} disabled={loading}>
-            <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
-            Refresh
           </Button>
         </div>
       }

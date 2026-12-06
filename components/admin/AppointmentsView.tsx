@@ -4,7 +4,6 @@ import {
   CalendarDays,
   CheckCircle2,
   Clock3,
-  RefreshCw,
   Stethoscope,
   UserX,
 } from "lucide-react";
@@ -27,7 +26,7 @@ import {
 } from "@/components/ui/Table";
 import { useToast } from "@/components/ui/Toast";
 import { apiSend } from "@/lib/client-api";
-import { cn, formatDate, todayInTimeZone } from "@/lib/format";
+import { formatDate, todayInTimeZone } from "@/lib/format";
 import {
   APPOINTMENT_STATUSES,
   APPOINTMENT_STATUS_LABELS,
@@ -114,12 +113,6 @@ export function AppointmentsView() {
         eyebrow="Scheduling"
         title="Appointments"
         description="Scheduled visits booked by patients. Confirm, complete, or release a slot."
-        actions={
-          <Button variant="secondary" size="sm" onClick={reload} disabled={loading}>
-            <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
-            Refresh
-          </Button>
-        }
       />
 
       <div className="mb-4 grid gap-3 sm:grid-cols-3">

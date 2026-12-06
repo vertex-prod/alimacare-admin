@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, RefreshCw, UserPlus, UserX } from "lucide-react";
+import { AlertCircle, UserPlus, UserX } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { Badge } from "@/components/ui/Badge";
@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/Table";
 import { useToast } from "@/components/ui/Toast";
 import { apiSend } from "@/lib/client-api";
-import { cn, formatDate } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import type { DoctorAccount } from "@/lib/types";
 import { useApi } from "@/lib/use-api";
 
@@ -128,12 +128,6 @@ export function DoctorAccountsView() {
         eyebrow="Operations"
         title="Doctor accounts"
         description="Create login credentials for doctors. Accounts are active immediately."
-        actions={
-          <Button variant="secondary" size="sm" onClick={reload} disabled={loading}>
-            <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
-            Refresh
-          </Button>
-        }
       />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
