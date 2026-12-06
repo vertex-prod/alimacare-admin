@@ -33,6 +33,9 @@ export interface AppointmentListItem {
   scheduled_date: string;
   scheduled_time: string;
   status: AppointmentBookingStatus;
+  priority_lane: PriorityLane;
+  payment_type: PaymentType;
+  allergies: string | null;
   notes: string | null;
   created_at: string;
 }

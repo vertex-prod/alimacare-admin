@@ -48,7 +48,7 @@ export async function listAppointments(options: {
   let query = getSupabaseAdmin()
     .from("appointments")
     .select(
-      "id, reference, full_name, age, sex, contact_number, reason, doctor_id, doctor_name, department, room, scheduled_date, scheduled_time, status, notes, created_at"
+      "id, reference, full_name, age, sex, contact_number, reason, doctor_id, doctor_name, department, room, scheduled_date, scheduled_time, status, priority_lane, payment_type, allergies, notes, created_at"
     )
     .gte("scheduled_date", options.from)
     .lte("scheduled_date", options.to)
@@ -97,7 +97,7 @@ export async function updateAppointmentStatus(
     .update(patch)
     .eq("id", id)
     .select(
-      "id, reference, full_name, age, sex, contact_number, reason, doctor_id, doctor_name, department, room, scheduled_date, scheduled_time, status, notes, created_at"
+      "id, reference, full_name, age, sex, contact_number, reason, doctor_id, doctor_name, department, room, scheduled_date, scheduled_time, status, priority_lane, payment_type, allergies, notes, created_at"
     )
     .single();
 

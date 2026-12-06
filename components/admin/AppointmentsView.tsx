@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 
-import { Badge } from "@/components/ui/Badge";
+import { Badge, PriorityBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -32,6 +32,7 @@ import {
   APPOINTMENT_STATUSES,
   APPOINTMENT_STATUS_LABELS,
   APPOINTMENT_STATUS_TONES,
+  PAYMENT_TYPE_LABELS,
 } from "@/lib/labels";
 import type {
   AppointmentBookingStatus,
@@ -257,6 +258,14 @@ export function AppointmentsView() {
                       <p className="text-xs text-gray-400">
                         {appointment.contact_number}
                       </p>
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                        {appointment.priority_lane !== "regular" ? (
+                          <PriorityBadge lane={appointment.priority_lane} />
+                        ) : null}
+                        <span className="text-[11px] font-medium text-gray-500">
+                          {PAYMENT_TYPE_LABELS[appointment.payment_type]}
+                        </span>
+                      </div>
                     </TableCell>
                     <TableCell>
                       <p className="font-medium text-gray-900">
@@ -273,6 +282,11 @@ export function AppointmentsView() {
                       <p className="line-clamp-2 text-gray-700">
                         {appointment.reason}
                       </p>
+                      {appointment.allergies ? (
+                        <p className="mt-1 line-clamp-1 text-xs font-medium text-red-dark">
+                          Allergies: {appointment.allergies}
+                        </p>
+                      ) : null}
                     </TableCell>
                     <TableCell>
                       <Badge
