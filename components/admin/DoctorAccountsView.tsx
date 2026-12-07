@@ -130,12 +130,17 @@ export function DoctorAccountsView() {
         description="Create login credentials for doctors. Accounts are active immediately."
       />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
         <Card className="h-fit p-5">
-          <CardHeader
-            title="Register a doctor"
-            description="The doctor signs in with this email and password."
-          />
+          <div className="flex items-start gap-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-medical-blue-light text-medical-blue-dark">
+              <UserPlus className="h-4 w-4" />
+            </span>
+            <CardHeader
+              title="Register a doctor"
+              description="The doctor signs in with this email and password."
+            />
+          </div>
 
           <form onSubmit={onCreate} className="mt-4 space-y-4">
             <FormField label="Full name">
@@ -206,7 +211,7 @@ export function DoctorAccountsView() {
             </div>
 
             {formError ? (
-              <p className="flex items-start gap-2 rounded-lg bg-red-light px-3 py-2 text-sm text-red-dark">
+              <p className="flex items-start gap-2 rounded-xl border border-red/20 bg-red-light/70 px-3 py-2.5 text-sm text-red-dark">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 {formError}
               </p>
@@ -220,13 +225,16 @@ export function DoctorAccountsView() {
         </Card>
 
         <Card className="overflow-hidden">
-          <div className="border-b border-gray-100 px-5 py-4">
-            <h2 className="text-base font-semibold text-gray-900">
-              Registered doctors
-            </h2>
-            <p className="text-sm text-gray-500">
-              {accounts.length} account{accounts.length === 1 ? "" : "s"}
-            </p>
+          <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-5 py-4">
+            <div>
+              <h2 className="text-[15px] font-semibold tracking-tight text-gray-900">
+                Registered doctors
+              </h2>
+              <p className="text-sm text-gray-500">
+                {accounts.length} account{accounts.length === 1 ? "" : "s"}
+              </p>
+            </div>
+            <Badge tone="neutral">{accounts.length}</Badge>
           </div>
 
           {loading && !data ? (
@@ -249,41 +257,32 @@ export function DoctorAccountsView() {
               />
             </div>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Doctor</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Created</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+            <>
+              <div className="divide-y divide-gray-100 md:hidden">
                 {accounts.map((account) => (
-                  <TableRow key={account.userId}>
-                    <TableCell>
-                      <p className="font-medium text-gray-900">
-                        {account.fullName}
-                      </p>
-                      <p className="text-xs text-gray-500">
-                        {[account.specialty, account.department]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </p>
-                    </TableCell>
-                    <TableCell className="text-gray-500">
-                      {account.email ?? "—"}
-                    </TableCell>
-                    <TableCell>
+                  <div key={account.userId} className="p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-medium text-gray-900">
+                          {account.fullName}
+                        </p>
+                        <p className="mt-0.5 text-xs text-gray-500">
+                          {[account.specialty, account.department]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </p>
+                      </div>
                       <Badge tone={account.active ? "success" : "muted"} dot>
                         {account.active ? "Active" : "Inactive"}
                       </Badge>
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap text-gray-500">
-                      {formatDate(account.createdAt)}
-                    </TableCell>
-                    <TableCell className="text-right">
+                    </div>
+                    <p className="mt-2 break-all text-xs text-gray-500">
+                      {account.email ?? "—"}
+                    </p>
+                    <div className="mt-3 flex items-center justify-between gap-3">
+                      <p className="text-xs text-gray-400">
+                        Created {formatDate(account.createdAt)}
+                      </p>
                       {account.active ? (
                         <Button
                           variant="danger"
@@ -297,11 +296,70 @@ export function DoctorAccountsView() {
                       ) : (
                         <span className="text-xs text-gray-400">No access</span>
                       )}
-                    </TableCell>
-                  </TableRow>
+                    </div>
+                  </div>
                 ))}
-              </TableBody>
-            </Table>
+              </div>
+
+              <div className="hidden md:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Doctor</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {accounts.map((account) => (
+                      <TableRow key={account.userId}>
+                        <TableCell>
+                          <p className="font-medium text-gray-900">
+                            {account.fullName}
+                          </p>
+                          <p className="text-xs text-gray-500">
+                            {[account.specialty, account.department]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </p>
+                          <p className="mt-0.5 break-all text-xs text-gray-500">
+                            {account.email ?? "—"}
+                          </p>
+                          <p className="mt-0.5 text-xs text-gray-400">
+                            Created {formatDate(account.createdAt)}
+                          </p>
+                        </TableCell>
+                        <TableCell>
+                          <Badge
+                            tone={account.active ? "success" : "muted"}
+                            dot
+                          >
+                            {account.active ? "Active" : "Inactive"}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          {account.active ? (
+                            <Button
+                              variant="danger"
+                              size="sm"
+                              disabled={busyId === account.userId}
+                              onClick={() => void deactivate(account)}
+                            >
+                              <UserX className="h-3.5 w-3.5" />
+                              Deactivate
+                            </Button>
+                          ) : (
+                            <span className="text-xs text-gray-400">
+                              No access
+                            </span>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </>
           )}
         </Card>
       </div>

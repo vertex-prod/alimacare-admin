@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageLoading } from "@/components/ui/Loading";
+import { LiveStatus } from "@/components/ui/LiveStatus";
 import { PageHeader } from "@/components/ui/PageHeader";
 import {
   cn,
@@ -90,8 +91,10 @@ function QueueCard({
   return (
     <div
       className={cn(
-        "rounded-xl border bg-white p-3 shadow-sm",
-        urgent ? "border-red/40 ring-1 ring-red/20" : "border-gray-200"
+        "rounded-2xl border bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-colors",
+        urgent
+          ? "border-red/30 ring-1 ring-red/15"
+          : "border-gray-200/80 hover:border-gray-300"
       )}
     >
       <div className="flex items-start justify-between gap-2">
@@ -125,7 +128,7 @@ function QueueCard({
       </div>
 
       {showTriage && recommendation ? (
-        <div className="mt-2 rounded-lg bg-gray-50 px-2.5 py-2">
+        <div className="mt-2 rounded-xl bg-gray-50/80 px-3 py-2 ring-1 ring-gray-100">
           <div className="flex flex-wrap items-center gap-1.5">
             <TriageBadge level={recommendation.triageLevel} />
             {recommendation.department ? (
@@ -214,6 +217,7 @@ export function QueueView() {
           ? `Active tickets for ${formatDate(`${data.date}T12:00:00+08:00`)}. Updates live.`
           : "Active tickets for today."
       }
+      actions={<LiveStatus label="Updates every 5s" />}
     />
   );
 
@@ -264,8 +268,8 @@ export function QueueView() {
               className={cn(
                 "rounded-full border px-3 py-1.5 text-sm font-medium transition-colors",
                 department === code
-                  ? "border-medical-blue bg-medical-blue text-white"
-                  : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
+                  ? "border-medical-blue bg-medical-blue text-white shadow-sm shadow-medical-blue/20"
+                  : "border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:bg-gray-50"
               )}
               title={code === "ALL" ? "All departments" : departmentLabel(code)}
             >
@@ -283,13 +287,18 @@ export function QueueView() {
           );
 
           return (
-            <section key={lane.key} className="rounded-2xl bg-gray-100/70 p-3">
-              <div className="mb-3 flex items-baseline justify-between px-1">
+            <section
+              key={lane.key}
+              className="rounded-2xl border border-gray-200/70 bg-gray-50/80 p-3"
+            >
+              <div className="mb-3 flex items-start justify-between gap-2 px-1">
                 <div>
                   <h2 className="text-sm font-semibold text-gray-900">{lane.title}</h2>
-                  <p className="text-xs text-gray-500">{lane.hint}</p>
+                  <p className="mt-0.5 text-xs leading-5 text-gray-500">{lane.hint}</p>
                 </div>
-                <span className="text-lg font-bold text-gray-700">{patients.length}</span>
+                <span className="shrink-0 rounded-full bg-white px-2.5 py-0.5 text-sm font-semibold text-gray-700 ring-1 ring-gray-200">
+                  {patients.length}
+                </span>
               </div>
               <div className="space-y-3">
                 {patients.length ? (
@@ -303,7 +312,7 @@ export function QueueView() {
                     />
                   ))
                 ) : (
-                  <p className="rounded-xl border border-dashed border-gray-300 px-3 py-8 text-center text-sm text-gray-400">
+                  <p className="rounded-xl border border-dashed border-gray-300 bg-white/60 px-3 py-8 text-center text-sm text-gray-400">
                     No patients
                   </p>
                 )}

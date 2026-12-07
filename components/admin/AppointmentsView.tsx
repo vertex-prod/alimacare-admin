@@ -4,6 +4,7 @@ import {
   CalendarDays,
   CheckCircle2,
   Clock3,
+  SlidersHorizontal,
   Stethoscope,
   UserX,
 } from "lucide-react";
@@ -14,8 +15,10 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Input, Select } from "@/components/ui/form";
+import { LiveStatus } from "@/components/ui/LiveStatus";
 import { TableSkeleton } from "@/components/ui/Loading";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { StatCard } from "@/components/ui/StatCard";
 import {
   Table,
   TableBody,
@@ -113,48 +116,43 @@ export function AppointmentsView() {
         eyebrow="Scheduling"
         title="Appointments"
         description="Scheduled visits booked by patients. Confirm, complete, or release a slot."
+        actions={<LiveStatus label="Updates every 15s" />}
       />
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-3">
-        <Card className="flex items-center gap-3 p-4">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-medical-blue-light text-medical-blue-dark">
-            <CalendarDays className="h-5 w-5" />
-          </span>
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
-              In range
-            </p>
-            <p className="text-lg font-bold text-gray-900">{appointments.length}</p>
-          </div>
-        </Card>
-        <Card className="flex items-center gap-3 p-4">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-light text-orange-dark">
-            <Clock3 className="h-5 w-5" />
-          </span>
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
-              Waiting confirmation
-            </p>
-            <p className="text-lg font-bold text-gray-900">{booked}</p>
-          </div>
-        </Card>
-        <Card className="flex items-center gap-3 p-4">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-soft-green-light text-soft-green-dark">
-            <CheckCircle2 className="h-5 w-5" />
-          </span>
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
-              Confirmed
-            </p>
-            <p className="text-lg font-bold text-gray-900">{confirmed}</p>
-          </div>
-        </Card>
+      <div className="mb-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <StatCard
+          label="In range"
+          value={appointments.length}
+          icon={<CalendarDays />}
+          tone="blue"
+          hint="Scheduled visits in the selected range"
+        />
+        <StatCard
+          label="Waiting confirmation"
+          value={booked}
+          icon={<Clock3 />}
+          tone="orange"
+          hint="Booked, awaiting staff review"
+        />
+        <StatCard
+          label="Confirmed"
+          value={confirmed}
+          icon={<CheckCircle2 />}
+          tone="green"
+          hint="Ready for the visit"
+        />
       </div>
 
-      <Card className="mb-4 p-4">
+      <Card className="mb-5 p-4">
+        <div className="mb-3 flex items-center gap-2">
+          <SlidersHorizontal className="h-4 w-4 text-gray-400" />
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-gray-500">
+            Filters
+          </p>
+        </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(2,minmax(0,1fr))_minmax(0,1fr)]">
           <div>
-            <label htmlFor="appointment-from" className="mb-1 block text-xs font-medium text-gray-500">
+            <label htmlFor="appointment-from" className="mb-1.5 block text-xs font-semibold text-gray-600">
               From
             </label>
             <Input
@@ -165,7 +163,7 @@ export function AppointmentsView() {
             />
           </div>
           <div>
-            <label htmlFor="appointment-to" className="mb-1 block text-xs font-medium text-gray-500">
+            <label htmlFor="appointment-to" className="mb-1.5 block text-xs font-semibold text-gray-600">
               To
             </label>
             <Input
@@ -176,7 +174,7 @@ export function AppointmentsView() {
             />
           </div>
           <div>
-            <label htmlFor="appointment-status" className="mb-1 block text-xs font-medium text-gray-500">
+            <label htmlFor="appointment-status" className="mb-1.5 block text-xs font-semibold text-gray-600">
               Status
             </label>
             <Select
@@ -198,7 +196,7 @@ export function AppointmentsView() {
       </Card>
 
       {error ? (
-        <p className="mb-4 rounded-xl bg-red-light px-4 py-3 text-sm text-red-dark">
+        <p className="mb-4 rounded-xl border border-red/20 bg-red-light/70 px-4 py-3 text-sm text-red-dark">
           {error}
         </p>
       ) : null}

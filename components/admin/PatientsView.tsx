@@ -1,6 +1,12 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Search,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
@@ -14,6 +20,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Input, Select } from "@/components/ui/form";
+import { LiveStatus } from "@/components/ui/LiveStatus";
 import { TableSkeleton } from "@/components/ui/Loading";
 import { PageHeader } from "@/components/ui/PageHeader";
 import {
@@ -90,9 +97,23 @@ export function PatientsView() {
         eyebrow="Records"
         title="Patient records"
         description="Every intake submitted through the patient form. Search by name, patient ID, ticket, or phone number."
+        actions={<LiveStatus label="Updates every 5s" />}
       />
 
-      <Card className="mb-4 p-4">
+      <Card className="mb-5 p-4">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <SlidersHorizontal className="h-4 w-4 text-gray-400" />
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-gray-500">
+              Filters
+            </p>
+          </div>
+          {data ? (
+            <p className="text-xs text-gray-400">
+              {data.total} record{data.total === 1 ? "" : "s"}
+            </p>
+          ) : null}
+        </div>
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_minmax(0,2fr)]">
           <div className="relative md:col-span-2 xl:col-span-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
@@ -165,7 +186,7 @@ export function PatientsView() {
               setFilters(EMPTY);
               setPage(1);
             }}
-            className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-gray-500 hover:text-gray-800"
+            className="mt-3 inline-flex items-center gap-1 rounded-md text-xs font-medium text-gray-500 transition-colors hover:text-gray-800"
           >
             <X className="h-3.5 w-3.5" />
             Clear filters
@@ -184,58 +205,104 @@ export function PatientsView() {
       ) : (
         <Card className="overflow-hidden">
           {error ? (
-            <p className="bg-orange-light px-4 py-2 text-sm text-orange-dark">{error}</p>
+            <p className="border-b border-orange/20 bg-orange-light/60 px-4 py-2.5 text-sm text-orange-dark">
+              {error}
+            </p>
           ) : null}
           {data.patients.length ? (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Patient</TableHead>
-                  <TableHead>Ticket</TableHead>
-                  <TableHead>Visit</TableHead>
-                  <TableHead>Priority</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Registered</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+            <>
+              <div className="divide-y divide-gray-100 md:hidden">
                 {data.patients.map((patient) => (
-                  <TableRow key={patient.id}>
-                    <TableCell>
-                      <Link
-                        href={`/admin/patients/${patient.id}`}
-                        className="font-medium text-gray-900 hover:text-medical-blue"
-                      >
-                        {displayPatientName(patient)}
-                      </Link>
-                      <p className="text-xs text-gray-400">
-                        {patient.patient_id} · {patient.age} yrs · {patient.sex}
-                      </p>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono font-semibold text-gray-900">
-                          {patient.queue_number ?? "—"}
-                        </span>
-                        <DepartmentBadge code={patient.department} />
+                  <div key={patient.id} className="p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <Link
+                          href={`/admin/patients/${patient.id}`}
+                          className="font-medium text-gray-900 hover:text-medical-blue"
+                        >
+                          {displayPatientName(patient)}
+                        </Link>
+                        <p className="mt-0.5 text-xs text-gray-400">
+                          {patient.patient_id} · {patient.age} yrs ·{" "}
+                          {patient.sex}
+                        </p>
                       </div>
-                    </TableCell>
-                    <TableCell>
-                      <PurposeBadge purpose={patient.visit_purpose} />
-                    </TableCell>
-                    <TableCell>
-                      <PriorityBadge lane={patient.priority_lane} />
-                    </TableCell>
-                    <TableCell>
                       <StatusBadge status={patient.status} />
-                    </TableCell>
-                    <TableCell className="whitespace-nowrap text-gray-500">
+                    </div>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-sm font-semibold text-gray-900">
+                        {patient.queue_number ?? "—"}
+                      </span>
+                      <DepartmentBadge code={patient.department} />
+                      <PurposeBadge purpose={patient.visit_purpose} />
+                      <PriorityBadge lane={patient.priority_lane} />
+                    </div>
+                    <p className="mt-2 text-xs text-gray-400">
                       {formatDateTime(patient.registration_datetime)}
-                    </TableCell>
-                  </TableRow>
+                    </p>
+                  </div>
                 ))}
-              </TableBody>
-            </Table>
+              </div>
+
+              <div className="hidden md:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Patient</TableHead>
+                      <TableHead>Ticket</TableHead>
+                      <TableHead className="hidden sm:table-cell">
+                        Visit
+                      </TableHead>
+                      <TableHead className="hidden md:table-cell">
+                        Priority
+                      </TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead className="hidden md:table-cell">
+                        Registered
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {data.patients.map((patient) => (
+                      <TableRow key={patient.id}>
+                        <TableCell>
+                          <Link
+                            href={`/admin/patients/${patient.id}`}
+                            className="font-medium text-gray-900 hover:text-medical-blue"
+                          >
+                            {displayPatientName(patient)}
+                          </Link>
+                          <p className="whitespace-nowrap text-xs text-gray-400">
+                            {patient.patient_id} · {patient.age} yrs ·{" "}
+                            {patient.sex}
+                          </p>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            <span className="whitespace-nowrap font-mono font-semibold text-gray-900">
+                              {patient.queue_number ?? "—"}
+                            </span>
+                            <DepartmentBadge code={patient.department} />
+                          </div>
+                        </TableCell>
+                        <TableCell className="hidden sm:table-cell">
+                          <PurposeBadge purpose={patient.visit_purpose} />
+                        </TableCell>
+                        <TableCell className="hidden md:table-cell">
+                          <PriorityBadge lane={patient.priority_lane} />
+                        </TableCell>
+                        <TableCell>
+                          <StatusBadge status={patient.status} />
+                        </TableCell>
+                        <TableCell className="hidden whitespace-nowrap text-gray-500 md:table-cell">
+                          {formatDateTime(patient.registration_datetime)}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </>
           ) : (
             <div className="p-5">
               <EmptyState

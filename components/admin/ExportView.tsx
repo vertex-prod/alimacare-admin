@@ -68,10 +68,15 @@ export function ExportView() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="p-5 lg:col-span-2">
-          <CardHeader
-            title="Patient intake export"
-            description="Filtered by queue date (Asia/Manila). Up to one year per file."
-          />
+          <div className="flex items-start gap-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-medical-blue-light text-medical-blue-dark">
+              <FileSpreadsheet className="h-4 w-4" />
+            </span>
+            <CardHeader
+              title="Patient intake export"
+              description="Filtered by queue date (Asia/Manila). Up to one year per file."
+            />
+          </div>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <FormField label="From">
               <Input type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} />
@@ -95,24 +100,30 @@ export function ExportView() {
               Today
             </Button>
           </div>
+          <p className="mt-4 rounded-xl border border-gray-200 bg-gray-50/70 px-3 py-2.5 text-xs text-gray-500">
+            One row per intake. The file opens directly in Excel or Google
+            Sheets.
+          </p>
         </Card>
 
-        <Card className="p-5">
+        <Card className="h-fit p-5">
           <div className="flex items-start gap-3">
-            <FileSpreadsheet className="mt-0.5 h-5 w-5 text-medical-blue" />
-            <div className="text-sm text-gray-600">
-              <p className="font-semibold text-gray-900">What&apos;s included</p>
-              <p className="mt-1">
-                Identity, visit, billing, emergency contact, guardian, consent,
-                and queue timestamps. Signatures are not exported.
-              </p>
-            </div>
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-orange-light text-orange-dark">
+              <ShieldAlert className="h-4 w-4" />
+            </span>
+            <CardHeader
+              title="Before you export"
+              description="The file contains personal health information."
+            />
           </div>
-          <div className="mt-4 flex items-start gap-3 rounded-lg bg-orange-light p-3">
-            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-orange-dark" />
-            <p className="text-xs text-orange-dark">
-              The file contains personal health information covered by the Data
-              Privacy Act of 2012. Store and share it only with authorized staff.
+          <p className="mt-4 text-sm leading-6 text-gray-600">
+            Identity, visit, billing, emergency contact, guardian, consent, and
+            queue timestamps are included. Signatures are not exported.
+          </p>
+          <div className="mt-4 rounded-xl border border-orange/20 bg-orange-light/60 p-3">
+            <p className="text-xs leading-5 text-orange-dark">
+              Covered by the Data Privacy Act of 2012. Store and share the file
+              only with authorized staff.
             </p>
           </div>
         </Card>

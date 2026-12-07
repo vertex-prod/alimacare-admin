@@ -16,6 +16,7 @@ import { Badge, DoctorStatusBadge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { LiveStatus } from "@/components/ui/LiveStatus";
 import { CardsSkeleton, TableSkeleton } from "@/components/ui/Loading";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatCard } from "@/components/ui/StatCard";
@@ -111,6 +112,7 @@ export function DoctorsView() {
       }
       actions={
         <div className="flex flex-wrap items-center gap-2">
+          <LiveStatus label="Updates every 10s" />
           <Button
             size="sm"
             onClick={() => router.push("/admin/doctors/accounts")}
@@ -155,13 +157,13 @@ export function DoctorsView() {
       {header}
 
       {error ? (
-        <p className="mb-4 rounded-lg bg-orange-light px-3 py-2 text-sm text-orange-dark">
+        <p className="mb-4 rounded-xl border border-orange/20 bg-orange-light/60 px-4 py-3 text-sm text-orange-dark">
           Showing the last loaded roster: {error}
         </p>
       ) : null}
 
       {!data.shiftTrackingAvailable ? (
-        <div className="mb-4 flex gap-3 rounded-lg bg-orange-light px-3 py-3 text-sm text-orange-dark">
+        <div className="mb-4 flex gap-3 rounded-xl border border-orange/20 bg-orange-light/60 px-4 py-3 text-sm text-orange-dark">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <p>
             Doctor shift tracking is not set up in this database. Run{" "}
@@ -224,7 +226,7 @@ export function DoctorsView() {
       </div>
 
       {tab === "diagnostic" ? (
-        <p className="mb-4 rounded-lg bg-medical-blue-light px-3 py-2 text-sm text-medical-blue-dark">
+        <p className="mb-4 rounded-xl border border-medical-blue/15 bg-medical-blue-light/50 px-4 py-3 text-sm text-medical-blue-dark">
           Diagnostic requests may be assigned to any on-duty doctor who accepts
           patients. The doctor&apos;s specialty is shown below.
         </p>
@@ -234,36 +236,34 @@ export function DoctorsView() {
         <div className="space-y-5">
           {groups.map(([department, doctors]) => (
             <Card key={department} className="overflow-hidden">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-gray-100 px-5 py-4">
-                <div>
-                  <h2 className="text-base font-semibold text-gray-900">
-                    {department}
-                  </h2>
-                  <p className="text-sm text-gray-500">
-                    {doctors.length} doctor{doctors.length === 1 ? "" : "s"} on
-                    duty
-                  </p>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-4">
+                <div className="flex items-center gap-3">
+                  <span className="grid h-9 w-9 place-items-center rounded-xl bg-medical-blue-light text-medical-blue-dark">
+                    <Users className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <h2 className="text-[15px] font-semibold tracking-tight text-gray-900">
+                      {department}
+                    </h2>
+                    <p className="text-sm text-gray-500">
+                      {doctors.length} doctor{doctors.length === 1 ? "" : "s"} on
+                      duty
+                    </p>
+                  </div>
                 </div>
-                <Users className="h-5 w-5 text-gray-300" />
               </div>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Doctor</TableHead>
-                    <TableHead>Specialty</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>On duty since</TableHead>
-                    <TableHead>Workload</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {doctors.map((doctor) => (
-                    <TableRow key={doctor.id}>
-                      <TableCell>
+              <div className="divide-y divide-gray-100 md:hidden">
+                {doctors.map((doctor) => (
+                  <div key={doctor.id} className="p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
                         <p className="font-medium text-gray-900">
                           {doctor.fullName}
                         </p>
-                        <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                        <p className="mt-0.5 text-xs text-gray-500">
+                          {doctor.specialty}
+                        </p>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                           {doctor.emergencyAvailable ? (
                             <Badge tone="danger">Emergency ready</Badge>
                           ) : null}
@@ -271,17 +271,17 @@ export function DoctorsView() {
                             <Badge tone="muted">Not accepting</Badge>
                           ) : null}
                         </div>
-                      </TableCell>
-                      <TableCell>{doctor.specialty}</TableCell>
-                      <TableCell>
-                        <DoctorStatusBadge status={doctor.status} />
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap text-gray-500">
+                      </div>
+                      <DoctorStatusBadge status={doctor.status} />
+                    </div>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-gray-500">
+                      <span>
+                        On duty since{" "}
                         {doctor.shiftStartedAt
                           ? formatTime(doctor.shiftStartedAt)
                           : "—"}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap">
+                      </span>
+                      <span>
                         <span className="font-semibold text-gray-900">
                           {doctor.activeConsultations}
                         </span>{" "}
@@ -291,11 +291,64 @@ export function DoctorsView() {
                           {doctor.queuedPatients}
                         </span>{" "}
                         queued
-                      </TableCell>
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="hidden md:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Doctor</TableHead>
+                      <TableHead>Specialty</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>On duty since</TableHead>
+                      <TableHead>Workload</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {doctors.map((doctor) => (
+                      <TableRow key={doctor.id}>
+                        <TableCell>
+                          <p className="font-medium text-gray-900">
+                            {doctor.fullName}
+                          </p>
+                          <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                            {doctor.emergencyAvailable ? (
+                              <Badge tone="danger">Emergency ready</Badge>
+                            ) : null}
+                            {!doctor.acceptsPatients ? (
+                              <Badge tone="muted">Not accepting</Badge>
+                            ) : null}
+                          </div>
+                        </TableCell>
+                        <TableCell>{doctor.specialty}</TableCell>
+                        <TableCell>
+                          <DoctorStatusBadge status={doctor.status} />
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap text-gray-500">
+                          {doctor.shiftStartedAt
+                            ? formatTime(doctor.shiftStartedAt)
+                            : "—"}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          <span className="font-semibold text-gray-900">
+                            {doctor.activeConsultations}
+                          </span>{" "}
+                          in consult
+                          <span className="mx-1.5 text-gray-300">·</span>
+                          <span className="font-semibold text-gray-900">
+                            {doctor.queuedPatients}
+                          </span>{" "}
+                          queued
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
             </Card>
           ))}
         </div>

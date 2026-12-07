@@ -11,7 +11,7 @@ export function Card({ children, className }: CardProps) {
   return (
     <div
       className={cn(
-        "rounded-xl border border-gray-200 bg-white shadow-sm",
+        "rounded-2xl border border-gray-200/80 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]",
         className
       )}
     >
@@ -41,9 +41,11 @@ export function CardHeader({
       )}
     >
       <div>
-        <h2 className="text-base font-semibold text-gray-900">{title}</h2>
+        <h2 className="text-[15px] font-semibold tracking-tight text-gray-900">
+          {title}
+        </h2>
         {description ? (
-          <p className="mt-0.5 text-sm text-gray-500">{description}</p>
+          <p className="mt-1 text-sm text-gray-500">{description}</p>
         ) : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}

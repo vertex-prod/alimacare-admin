@@ -1,6 +1,19 @@
 "use client";
 
-import { ArrowLeft, ArrowRightLeft, Save } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRightLeft,
+  ClipboardList,
+  CreditCard,
+  History,
+  Phone,
+  Save,
+  ShieldCheck,
+  Stethoscope,
+  Ticket,
+  User,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -55,23 +68,38 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 
   return (
     <div>
-      <dt className="text-xs font-medium uppercase tracking-wide text-gray-400">{label}</dt>
-      <dd className="mt-0.5 break-words text-sm text-gray-800">{empty ? "—" : children}</dd>
+      <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-gray-400">
+        {label}
+      </dt>
+      <dd className="mt-1 break-words text-sm leading-6 text-gray-800">
+        {empty ? "—" : children}
+      </dd>
     </div>
   );
 }
 
 function Section({
   title,
+  description,
+  icon,
   children,
 }: {
   title: string;
+  description?: string;
+  icon?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <Card className="p-5">
-      <CardHeader title={title} />
-      <dl className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2">{children}</dl>
+      <div className="flex items-start gap-3">
+        {icon ? (
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-medical-blue-light text-medical-blue-dark">
+            {icon}
+          </span>
+        ) : null}
+        <CardHeader title={title} description={description} />
+      </div>
+      <dl className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2">{children}</dl>
     </Card>
   );
 }
@@ -204,7 +232,7 @@ export function PatientDetailView() {
   const back = (
     <Link
       href="/admin/patients"
-      className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-gray-800"
+      className="mb-5 inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-600 shadow-sm transition-colors hover:bg-gray-50 hover:text-gray-900"
     >
       <ArrowLeft className="h-4 w-4" />
       Patient records
@@ -242,13 +270,13 @@ export function PatientDetailView() {
 
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="font-mono text-xs font-semibold uppercase tracking-widest text-medical-blue">
+          <p className="inline-flex rounded-md bg-medical-blue-light px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-widest text-medical-blue-dark">
             {patient.patient_id}
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-gray-900">
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-gray-900 sm:text-[28px]">
             {displayPatientName(patient)}
           </h1>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
+          <div className="mt-3 flex flex-wrap items-center gap-2">
             <StatusBadge status={patient.status} />
             <PurposeBadge purpose={patient.visit_purpose} />
             <PriorityBadge lane={patient.priority_lane} />
@@ -259,7 +287,10 @@ export function PatientDetailView() {
 
       <div className="grid gap-6 xl:grid-cols-3">
         <div className="space-y-6 xl:col-span-2">
-          <Section title="Patient identity">
+          <Section
+            title="Patient identity"
+            icon={<User className="h-4 w-4" />}
+          >
             <Field label="Full name">{patient.full_name}</Field>
             <Field label="Filled out by">{RESPONDENT_ROLE_LABELS[patient.respondent_role]}</Field>
             <Field label="Date of birth">{patient.dob ? formatDate(`${patient.dob}T12:00:00+08:00`) : null}</Field>
@@ -272,7 +303,10 @@ export function PatientDetailView() {
             <Field label="Home address">{patient.address}</Field>
           </Section>
 
-          <Section title="Visit">
+          <Section
+            title="Visit"
+            icon={<ClipboardList className="h-4 w-4" />}
+          >
             <Field label="Visit purpose">{VISIT_PURPOSE_LABELS[patient.visit_purpose]}</Field>
             <Field label="Ticket lane">{departmentLabel(patient.department)}</Field>
             <Field label="Clinical department">
@@ -290,10 +324,15 @@ export function PatientDetailView() {
           </Section>
 
           <Card className="p-5">
-            <CardHeader
-              title="Triage assessment"
-              description="Created automatically when the form was submitted."
-            />
+            <div className="flex items-start gap-3">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-medical-blue-light text-medical-blue-dark">
+                <Stethoscope className="h-4 w-4" />
+              </span>
+              <CardHeader
+                title="Triage assessment"
+                description="Created automatically when the form was submitted."
+              />
+            </div>
             {assessment ? (
               <div className="mt-4 space-y-4">
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -390,7 +429,10 @@ export function PatientDetailView() {
             )}
           </Card>
 
-          <Section title="Billing">
+          <Section
+            title="Billing"
+            icon={<CreditCard className="h-4 w-4" />}
+          >
             <Field label="Payment type">{PAYMENT_TYPE_LABELS[patient.payment_type]}</Field>
             <Field label="HMO provider">{patient.hmo_provider}</Field>
             <Field label="HMO number">{patient.hmo_no}</Field>
@@ -405,14 +447,20 @@ export function PatientDetailView() {
             ) : null}
           </Section>
 
-          <Section title="Emergency contact">
+          <Section
+            title="Emergency contact"
+            icon={<Phone className="h-4 w-4" />}
+          >
             <Field label="Name">{patient.emergency_contact_name}</Field>
             <Field label="Relationship">{patient.emergency_contact_relationship}</Field>
             <Field label="Mobile number">{patient.emergency_contact_number}</Field>
           </Section>
 
           {patient.guardian_full_name || patient.respondent_role === "guardian" ? (
-            <Section title={isEmergency ? "Guardian / informant" : "Guardian"}>
+            <Section
+              title={isEmergency ? "Guardian / informant" : "Guardian"}
+              icon={<Users className="h-4 w-4" />}
+            >
               <Field label="Full name">{patient.guardian_full_name}</Field>
               <Field label="Relationship">
                 {patient.guardian_relationship
@@ -425,8 +473,13 @@ export function PatientDetailView() {
           ) : null}
 
           <Card className="p-5">
-            <CardHeader title="Consent & signature" />
-            <div className="mt-4 flex flex-wrap items-start gap-6">
+            <div className="flex items-start gap-3">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-soft-green-light text-soft-green-dark">
+                <ShieldCheck className="h-4 w-4" />
+              </span>
+              <CardHeader title="Consent & signature" />
+            </div>
+            <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6">
               <Field label="Privacy consent">{patient.consent_given ? "Given" : "Not given"}</Field>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
@@ -449,8 +502,13 @@ export function PatientDetailView() {
 
         <div className="space-y-6">
           <Card className="p-5">
-            <CardHeader title="Queue" />
-            <div className="mt-4 rounded-xl bg-gray-50 p-4 text-center">
+            <div className="flex items-start gap-3">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-medical-blue-light text-medical-blue-dark">
+                <Ticket className="h-4 w-4" />
+              </span>
+              <CardHeader title="Queue" />
+            </div>
+            <div className="mt-4 rounded-xl border border-medical-blue/15 bg-medical-blue-light/30 p-4 text-center">
               <p className="font-mono text-3xl font-bold text-gray-900">
                 {patient.queue_number ?? "—"}
               </p>
@@ -506,7 +564,15 @@ export function PatientDetailView() {
           </Card>
 
           <Card className="p-5">
-            <CardHeader title="Status history" description="From queue_events, newest first." />
+            <div className="flex items-start gap-3">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gray-100 text-gray-500">
+                <History className="h-4 w-4" />
+              </span>
+              <CardHeader
+                title="Status history"
+                description="From queue_events, newest first."
+              />
+            </div>
             {events.length ? (
               <ol className="mt-4 space-y-4 border-l border-gray-200 pl-4">
                 {events.map((event) => (

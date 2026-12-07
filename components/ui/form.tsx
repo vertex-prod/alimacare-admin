@@ -8,7 +8,7 @@ import type {
 import { cn } from "@/lib/format";
 
 export const inputClass =
-  "w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm placeholder:text-gray-400 focus:border-medical-blue focus:outline-none focus:ring-2 focus:ring-medical-blue/20 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500";
+  "w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-colors placeholder:text-gray-400 focus:border-medical-blue focus:outline-none focus:ring-4 focus:ring-medical-blue/10 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500";
 
 export function FormField({
   label,
@@ -25,7 +25,7 @@ export function FormField({
 }) {
   return (
     <label className={cn("block", className)} htmlFor={htmlFor}>
-      <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-500">
+      <span className="mb-1.5 block text-xs font-semibold text-gray-600">
         {label}
       </span>
       {children}
@@ -72,7 +72,7 @@ export function Checkbox({
   return (
     <label
       className={cn(
-        "flex cursor-pointer items-start gap-3 rounded-lg border border-gray-200 bg-white p-3 transition-colors hover:bg-gray-50",
+        "flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 bg-white p-3 transition-colors hover:bg-gray-50",
         className
       )}
     >
@@ -105,7 +105,7 @@ export function Toggle({
   disabled?: boolean;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 rounded-lg border border-gray-200 bg-white p-3">
+    <div className="flex items-center justify-between gap-4 rounded-xl border border-gray-200 bg-white p-3">
       <div>
         <p className="text-sm font-medium text-gray-800">{label}</p>
         {description ? (

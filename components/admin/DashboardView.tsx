@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { CardsSkeleton, TableSkeleton } from "@/components/ui/Loading";
+import { LiveStatus } from "@/components/ui/LiveStatus";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatCard } from "@/components/ui/StatCard";
 import {
@@ -41,9 +42,10 @@ export function DashboardView() {
       title="Dashboard"
       description={
         data
-          ? `Today's patient flow — ${formatDate(`${data.today}T12:00:00+08:00`)}. Updates live.`
+          ? `Today's patient flow — ${formatDate(`${data.today}T12:00:00+08:00`)}.`
           : "Today's patient flow."
       }
+      actions={<LiveStatus label="Updates every 10s" />}
     />
   );
 
@@ -80,7 +82,7 @@ export function DashboardView() {
       {header}
 
       {error ? (
-        <p className="mb-4 rounded-lg bg-orange-light px-3 py-2 text-sm text-orange-dark">
+        <p className="mb-4 rounded-xl border border-orange/20 bg-orange-light/60 px-4 py-3 text-sm text-orange-dark">
           Showing the last loaded data: {error}
         </p>
       ) : null}
@@ -130,36 +132,54 @@ export function DashboardView() {
             action={
               <Link
                 href="/admin/queue"
-                className="text-sm font-medium text-medical-blue hover:underline"
+                className="inline-flex items-center gap-1 text-sm font-medium text-medical-blue transition-colors hover:text-medical-blue-dark"
               >
-                Open live queue →
+                Open live queue
+                <span aria-hidden="true">→</span>
               </Link>
             }
           />
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <div className="mt-5 grid gap-3 sm:grid-cols-3">
             {data.departments.map((department) => (
               <div
                 key={department.code}
-                className="rounded-lg border border-gray-200 p-4"
+                className="rounded-xl border border-gray-200/80 bg-gray-50/60 p-4"
               >
-                <div className="flex items-center justify-between">
-                  <DepartmentBadge code={department.code} />
-                  <span className="text-2xl font-bold text-gray-900">
-                    {department.active}
-                  </span>
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-gray-900">
+                      {departmentLabel(department.code)}
+                    </p>
+                    <div className="mt-1.5">
+                      <DepartmentBadge code={department.code} />
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-2xl font-semibold tracking-tight text-gray-900">
+                      {department.active}
+                    </p>
+                    <p className="text-[10px] font-medium uppercase tracking-wide text-gray-400">
+                      active
+                    </p>
+                  </div>
                 </div>
-                <p className="mt-2 text-xs font-medium text-gray-500">
-                  {departmentLabel(department.code)}
-                </p>
-                <dl className="mt-3 grid grid-cols-2 gap-x-2 gap-y-1 text-xs text-gray-600">
-                  <dt>Pending</dt>
-                  <dd className="text-right font-semibold">{department.pending}</dd>
-                  <dt>Waiting</dt>
-                  <dd className="text-right font-semibold">{department.waiting}</dd>
-                  <dt>Serving</dt>
-                  <dd className="text-right font-semibold">{department.serving}</dd>
-                  <dt>Completed</dt>
-                  <dd className="text-right font-semibold">{department.completed}</dd>
+                <dl className="mt-4 grid grid-cols-2 gap-2 text-xs">
+                  <div className="flex items-center justify-between rounded-lg bg-white px-2.5 py-1.5">
+                    <dt className="text-gray-500">Pending</dt>
+                    <dd className="font-semibold text-gray-900">{department.pending}</dd>
+                  </div>
+                  <div className="flex items-center justify-between rounded-lg bg-white px-2.5 py-1.5">
+                    <dt className="text-gray-500">Waiting</dt>
+                    <dd className="font-semibold text-gray-900">{department.waiting}</dd>
+                  </div>
+                  <div className="flex items-center justify-between rounded-lg bg-white px-2.5 py-1.5">
+                    <dt className="text-gray-500">Serving</dt>
+                    <dd className="font-semibold text-gray-900">{department.serving}</dd>
+                  </div>
+                  <div className="flex items-center justify-between rounded-lg bg-white px-2.5 py-1.5">
+                    <dt className="text-gray-500">Completed</dt>
+                    <dd className="font-semibold text-gray-900">{department.completed}</dd>
+                  </div>
                 </dl>
               </div>
             ))}
@@ -176,28 +196,59 @@ export function DashboardView() {
             action={
               <Link
                 href="/admin/patients"
-                className="text-sm font-medium text-medical-blue hover:underline"
+                className="inline-flex items-center gap-1 text-sm font-medium text-medical-blue transition-colors hover:text-medical-blue-dark"
               >
-                All records →
+                All records
+                <span aria-hidden="true">→</span>
               </Link>
             }
           />
         </div>
         {data.recent.length ? (
-          <Table>
-            <TableHeader>
+          <>
+            <div className="divide-y divide-gray-100 md:hidden">
+              {data.recent.map((patient) => (
+                <div key={patient.id} className="p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <Link
+                        href={`/admin/patients/${patient.id}`}
+                        className="font-medium text-gray-900 hover:text-medical-blue"
+                      >
+                        {displayPatientName(patient)}
+                      </Link>
+                      <p className="whitespace-nowrap text-xs text-gray-400">
+                        {patient.patient_id}
+                      </p>
+                    </div>
+                    <StatusBadge status={patient.status} />
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-gray-500">
+                    <span className="font-mono font-semibold text-gray-900">
+                      {patient.queue_number ?? "—"}
+                    </span>
+                    <PurposeBadge purpose={patient.visit_purpose} />
+                    <span>{formatTime(patient.registration_datetime)}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="hidden md:block">
+              <Table>
+                <TableHeader>
               <TableRow>
                 <TableHead>Ticket</TableHead>
                 <TableHead>Patient</TableHead>
-                <TableHead>Visit</TableHead>
+                <TableHead className="hidden sm:table-cell">Visit</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Registered</TableHead>
+                <TableHead className="hidden md:table-cell">Registered</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {data.recent.map((patient) => (
                 <TableRow key={patient.id}>
-                  <TableCell className="font-mono font-semibold text-gray-900">
+                  <TableCell className="whitespace-nowrap font-mono font-semibold text-gray-900">
                     {patient.queue_number ?? "—"}
                   </TableCell>
                   <TableCell>
@@ -207,21 +258,25 @@ export function DashboardView() {
                     >
                       {displayPatientName(patient)}
                     </Link>
-                    <p className="text-xs text-gray-400">{patient.patient_id}</p>
+                    <p className="whitespace-nowrap text-xs text-gray-400">
+                      {patient.patient_id}
+                    </p>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="hidden sm:table-cell">
                     <PurposeBadge purpose={patient.visit_purpose} />
                   </TableCell>
                   <TableCell>
                     <StatusBadge status={patient.status} />
                   </TableCell>
-                  <TableCell className="whitespace-nowrap text-gray-500">
+                  <TableCell className="hidden whitespace-nowrap text-gray-500 md:table-cell">
                     {formatTime(patient.registration_datetime)}
                   </TableCell>
                 </TableRow>
               ))}
-            </TableBody>
-          </Table>
+                </TableBody>
+              </Table>
+            </div>
+          </>
         ) : (
           <div className="p-5 pt-0">
             <EmptyState

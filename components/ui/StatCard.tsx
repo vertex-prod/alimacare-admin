@@ -25,22 +25,22 @@ const toneMap: Record<Tone, { ring: string; icon: string; value: string }> = {
   blue: {
     ring: "bg-medical-blue-light",
     icon: "text-medical-blue-dark",
-    value: "text-medical-blue-dark",
+    value: "text-gray-900",
   },
   green: {
     ring: "bg-soft-green-light",
     icon: "text-soft-green-dark",
-    value: "text-soft-green-dark",
+    value: "text-gray-900",
   },
   orange: {
     ring: "bg-orange-light",
     icon: "text-orange-dark",
-    value: "text-orange-dark",
+    value: "text-gray-900",
   },
   red: {
     ring: "bg-red-light",
     icon: "text-red-dark",
-    value: "text-red-dark",
+    value: "text-gray-900",
   },
   gray: {
     ring: "bg-gray-100",
@@ -50,12 +50,12 @@ const toneMap: Record<Tone, { ring: string; icon: string; value: string }> = {
   info: {
     ring: "bg-medical-blue-light",
     icon: "text-medical-blue-dark",
-    value: "text-medical-blue-dark",
+    value: "text-gray-900",
   },
   success: {
     ring: "bg-soft-green-light",
     icon: "text-soft-green-dark",
-    value: "text-soft-green-dark",
+    value: "text-gray-900",
   },
 };
 
@@ -70,26 +70,33 @@ export function StatCard({
   const styles = toneMap[tone];
 
   return (
-    <Card className={cn("p-4", className)}>
-      <div className="flex items-center gap-3">
+    <Card className={cn("p-5", className)}>
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-[11px] font-semibold uppercase leading-4 tracking-[0.08em] text-gray-500">
+            {label}
+          </p>
+          <p
+            className={cn(
+              "mt-2 text-3xl font-semibold leading-none tracking-tight",
+              styles.value
+            )}
+          >
+            {value}
+          </p>
+          {hint ? (
+            <p className="mt-2 text-xs leading-5 text-gray-400">{hint}</p>
+          ) : null}
+        </div>
         <div
           className={cn(
-            "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg",
+            "grid h-10 w-10 shrink-0 place-items-center rounded-xl",
             styles.ring
           )}
         >
           <span className={cn(styles.icon, "[&>svg]:h-5 [&>svg]:w-5")}>
             {icon}
           </span>
-        </div>
-        <div className="min-w-0">
-          <p className="truncate text-xs font-medium text-gray-500">{label}</p>
-          <p className={cn("text-2xl font-bold leading-tight", styles.value)}>
-            {value}
-          </p>
-          {hint ? (
-            <p className="text-[11px] text-gray-400">{hint}</p>
-          ) : null}
         </div>
       </div>
     </Card>

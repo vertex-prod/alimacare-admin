@@ -15,7 +15,7 @@ export function Table({ children }: { children: ReactNode }) {
 }
 
 export function TableHeader({ children }: { children: ReactNode }) {
-  return <thead className="border-b border-gray-200">{children}</thead>;
+  return <thead className="border-b border-gray-200 bg-gray-50/70">{children}</thead>;
 }
 
 export function TableBody({ children }: { children: ReactNode }) {
@@ -30,7 +30,7 @@ export function TableRow({
   className?: string;
 }) {
   return (
-    <tr className={cn("transition-colors hover:bg-gray-50", className)}>
+    <tr className={cn("transition-colors hover:bg-gray-50/70", className)}>
       {children}
     </tr>
   );
@@ -44,7 +44,7 @@ export function TableHead({
   return (
     <th
       className={cn(
-        "whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500",
+        "whitespace-nowrap px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-gray-500",
         className
       )}
       {...props}
@@ -61,7 +61,7 @@ export function TableCell({
 }: TdHTMLAttributes<HTMLTableCellElement>) {
   return (
     <td
-      className={cn("px-4 py-3 text-sm text-gray-700", className)}
+      className={cn("px-4 py-4 align-top text-sm text-gray-700", className)}
       {...props}
     >
       {children}
