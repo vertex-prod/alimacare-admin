@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 
 import { ApiError } from "./errors";
 import { hashPassword, verifyPassword } from "./passwords";
+import { consumeSignupCode } from "./signup-codes";
 import { getSupabaseAdmin } from "./supabase";
 import {
   createSessionToken,
@@ -128,19 +129,6 @@ export async function registerAdmin(
 ): Promise<AdminSession> {
   assertConfigured();
 
-  const expected = process.env.ADMIN_SIGNUP_CODE;
-
-  if (!expected) {
-    throw new ApiError(
-      503,
-      "Sign up is not enabled. Set ADMIN_SIGNUP_CODE in .env.local."
-    );
-  }
-
-  if (!safeEqual(signupCode, expected)) {
-    throw new ApiError(403, "Invalid sign-up code.");
-  }
-
   if (!/^[A-Za-z0-9._-]{3,40}$/.test(username)) {
     throw new ApiError(
       400,
@@ -157,6 +145,9 @@ export async function registerAdmin(
   if (envUser && envUser.toLowerCase() === username.toLowerCase()) {
     throw new ApiError(409, "That username is already taken.");
   }
+
+  // Burn the code last so a typo in the form does not waste it.
+  await consumeSignupCode(signupCode);
 
   const { error } = await getSupabaseAdmin()
     .from("admin_users")

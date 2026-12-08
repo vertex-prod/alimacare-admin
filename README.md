@@ -99,7 +99,8 @@ Create a `.env.local` file in the project root:
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service-role key. **Server only – never expose.** |
 | `ADMIN_USERNAME` | Admin login username. Optional if you sign up instead. |
 | `ADMIN_PASSWORD` | Admin login password. Optional if you sign up instead. |
-| `ADMIN_SIGNUP_CODE` | Secret code required on `/admin/signup`. Without it, sign up is disabled. |
+| `SUPERVISOR_EMAIL` | The supervisor's Gmail. Sign-up codes requested on `/admin/signup` are emailed only to this address. |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` | SMTP account used to send the code (Gmail: `smtp.gmail.com`, `465`, the address, and an [app password](https://myaccount.google.com/apppasswords)). `SMTP_FROM` is optional. |
 | `ADMIN_SESSION_SECRET` | 32+ random characters used to sign the session cookie. Changing it signs everyone out. |
 
 ### 3. Install and run
