@@ -166,6 +166,9 @@ export interface PatientRow {
   queue_date: string | null;
   assigned_doctor: string | null;
   assigned_room: string | null;
+  /** Station reception called the patient to for the vitals check. */
+  reception_station: string | null;
+  reception_called_at: string | null;
   patients_ahead: number | null;
   estimated_wait_minutes: number | null;
   called_time: string | null;
@@ -199,6 +202,8 @@ export type PatientListItem = Pick<
   | "queue_date"
   | "assigned_doctor"
   | "assigned_room"
+  | "reception_station"
+  | "reception_called_at"
   | "estimated_wait_minutes"
   | "called_time"
   | "consultation_start_time"

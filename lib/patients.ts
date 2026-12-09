@@ -22,7 +22,7 @@ import { zonedDateString } from "./time";
 export const TIME_ZONE = "Asia/Manila";
 
 export const LIST_COLUMNS =
-  "id, patient_id, full_name, identity_unknown, age, sex, visit_purpose, respondent_role, chief_complaint, priority_lane, payment_type, department, clinical_department, triage_level, ai_assessment_status, status, queue_number, queue_date, assigned_doctor, assigned_room, estimated_wait_minutes, called_time, consultation_start_time, completed_time, registration_datetime";
+  "id, patient_id, full_name, identity_unknown, age, sex, visit_purpose, respondent_role, chief_complaint, priority_lane, payment_type, department, clinical_department, triage_level, ai_assessment_status, status, queue_number, queue_date, assigned_doctor, assigned_room, reception_station, reception_called_at, estimated_wait_minutes, called_time, consultation_start_time, completed_time, registration_datetime";
 
 export function todayManila(): string {
   return zonedDateString(new Date(), TIME_ZONE);
@@ -273,6 +273,55 @@ async function logEvent(
   });
 
   if (error) throw error;
+}
+
+/**
+ * Call a patient waiting at reception to a station for the weight, height and
+ * blood pressure check, or cancel the call (`station` null). Calling again
+ * re-alerts the patient. Only valid while the patient is pending reception.
+ */
+export async function callToStation(
+  id: string,
+  station: string | null,
+  performedBy: string
+): Promise<PatientRow> {
+  const current = await getPatient(id);
+
+  if (current.status !== "PENDING_RECEPTION") {
+    throw new ApiError(
+      409,
+      "This patient is no longer waiting at reception."
+    );
+  }
+
+  const { data, error } = await getSupabaseAdmin()
+    .from("patients")
+    .update(
+      station
+        ? { reception_station: station, reception_called_at: new Date().toISOString() }
+        : { reception_station: null, reception_called_at: null }
+    )
+    .eq("id", id)
+    .eq("status", "PENDING_RECEPTION")
+    .select("*");
+
+  if (error) throw error;
+
+  if (!data || !data.length) {
+    throw new ApiError(
+      409,
+      "This patient was updated by someone else. Refresh and try again."
+    );
+  }
+
+  const updated = data[0] as PatientRow;
+  await logEvent(
+    updated,
+    performedBy,
+    station ? `Called to ${station}` : "Station call cancelled"
+  );
+
+  return updated;
 }
 
 /**

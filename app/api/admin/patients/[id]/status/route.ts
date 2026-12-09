@@ -1,5 +1,8 @@
+import { after } from "next/server";
+
 import { withAdmin } from "@/lib/api-route";
 import { json, readJsonBody } from "@/lib/errors";
+import { notifyPatientApp } from "@/lib/notify-patient-app";
 import { STATUSES } from "@/lib/labels";
 import { changeStatus } from "@/lib/patients";
 import {
@@ -29,6 +32,9 @@ export async function POST(
           ? optionalString(body.assignedRoom, "Assigned room", 60)
           : undefined,
       });
+
+      // Queue positions changed: let the patient app send its alerts.
+      after(() => notifyPatientApp());
 
       return json({ patient });
     },

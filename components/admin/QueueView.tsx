@@ -1,9 +1,10 @@
 "use client";
 
-import { ArrowRightLeft, Clock3, Stethoscope, User } from "lucide-react";
+import { ArrowRightLeft, BellRing, Clock3, Stethoscope, User } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import { StationCallDialog } from "@/components/admin/StationCallDialog";
 import { StatusActions } from "@/components/admin/StatusActions";
 import { TransferDialog } from "@/components/admin/TransferDialog";
 import {
@@ -74,11 +75,13 @@ function QueueCard({
   recommendation,
   onChanged,
   onTransfer,
+  onCallStation,
 }: {
   patient: PatientListItem;
   recommendation: AssessmentSummary | null;
   onChanged: () => void;
   onTransfer: (patient: PatientListItem) => void;
+  onCallStation: (patient: PatientListItem) => void;
 }) {
   const waited = waitMinutes(patient.registration_datetime);
   const urgent = patient.visit_purpose === "emergency";
@@ -153,6 +156,13 @@ function QueueCard({
         </div>
       ) : null}
 
+      {patient.status === "PENDING_RECEPTION" && patient.reception_station ? (
+        <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-medical-blue-light px-2.5 py-1 text-xs font-semibold text-medical-blue-dark">
+          <BellRing className="h-3.5 w-3.5" />
+          Called to {patient.reception_station}
+        </p>
+      ) : null}
+
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
         <span className="inline-flex items-center gap-1">
           <Clock3 className="h-3.5 w-3.5" />
@@ -173,6 +183,17 @@ function QueueCard({
           onChanged={onChanged}
           compact
         />
+        {patient.status === "PENDING_RECEPTION" ? (
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => onCallStation(patient)}
+            title="Call to a reception station for vitals"
+          >
+            <BellRing className="h-3.5 w-3.5" />
+            {patient.reception_station ? "Call again" : "Call to station"}
+          </Button>
+        ) : null}
         <Button
           size="sm"
           variant="ghost"
@@ -190,6 +211,7 @@ function QueueCard({
 export function QueueView() {
   const [department, setDepartment] = useState<string>("ALL");
   const [transferring, setTransferring] = useState<PatientListItem | null>(null);
+  const [calling, setCalling] = useState<PatientListItem | null>(null);
   const { data, error, loading, reload } = useApi<QueueResponse>("/api/admin/queue", {
     refreshMs: 5_000,
   });
@@ -309,6 +331,7 @@ export function QueueView() {
                       recommendation={data.assessments?.[patient.id] ?? null}
                       onChanged={reload}
                       onTransfer={setTransferring}
+                      onCallStation={setCalling}
                     />
                   ))
                 ) : (
@@ -321,6 +344,16 @@ export function QueueView() {
           );
         })}
       </div>
+
+      {calling ? (
+        <StationCallDialog
+          key={`${calling.id}-${calling.reception_station ?? ""}`}
+          patient={calling}
+          open
+          onClose={() => setCalling(null)}
+          onChanged={reload}
+        />
+      ) : null}
 
       {transferring ? (
         <TransferDialog
