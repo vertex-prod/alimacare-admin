@@ -156,6 +156,12 @@ function QueueCard({
         </div>
       ) : null}
 
+      {patient.presence_signal === "READY" ? (
+        <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-700">
+          Patient says: I&apos;m ready
+        </p>
+      ) : null}
+
       {patient.status === "PENDING_RECEPTION" && patient.reception_station ? (
         <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-medical-blue-light px-2.5 py-1 text-xs font-semibold text-medical-blue-dark">
           <BellRing className="h-3.5 w-3.5" />

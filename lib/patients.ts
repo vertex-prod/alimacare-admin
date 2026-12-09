@@ -22,7 +22,7 @@ import { zonedDateString } from "./time";
 export const TIME_ZONE = "Asia/Manila";
 
 export const LIST_COLUMNS =
-  "id, patient_id, full_name, identity_unknown, age, sex, visit_purpose, respondent_role, chief_complaint, priority_lane, payment_type, department, clinical_department, triage_level, ai_assessment_status, status, queue_number, queue_date, assigned_doctor, assigned_room, reception_station, reception_called_at, estimated_wait_minutes, called_time, consultation_start_time, completed_time, registration_datetime";
+  "id, patient_id, full_name, identity_unknown, age, sex, visit_purpose, respondent_role, chief_complaint, priority_lane, payment_type, department, clinical_department, triage_level, ai_assessment_status, status, queue_number, queue_date, assigned_doctor, assigned_room, reception_station, reception_called_at, presence_signal, estimated_wait_minutes, called_time, consultation_start_time, completed_time, registration_datetime";
 
 export function todayManila(): string {
   return zonedDateString(new Date(), TIME_ZONE);
